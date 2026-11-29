@@ -110,21 +110,6 @@ static inline void disable_memory_protection(void)
 	write32(MEM_PROT, read32(MEM_PROT) & 0x0000FFFF);
 }
 
-/* [nitr8]: Make static */
-/* void TextColor(u8 color, u8 bold) */
-static void TextColor(u8 color, u8 bold)
-{
-	#if 0
-	/* Set foreground color */
-
-	/* [nitr8]: fix warning about signed int <-> unsigned int against string format */
-	/* printf("\x1b[%u;%um", color + 30, bold); */
-	printf("\x1b[%d;%um", color + 30, bold);
-
-	fflush(stdout);
-	#endif
-}
-
 static u8 apply_patch(const char *name, const u8 *old, u32 old_size, const u8 *patch, size_t patch_size, u32 patch_offset, bool verbose)
 {
 	u8 *location;
@@ -147,7 +132,6 @@ static u8 apply_patch(const char *name, const u8 *old, u32 old_size, const u8 *p
 
 	if (verbose)
 	{
-		TextColor(7,1);
 		printf("\t\t    Patching %-30s", name);
 	}
 
@@ -181,12 +165,10 @@ static u8 apply_patch(const char *name, const u8 *old, u32 old_size, const u8 *p
 	{
 		if (found)
 		{
-			TextColor(2, 1);
 			printf("\t\t patched\n");
 		}
 		else
 		{
-			TextColor(1, 1);
 			printf("\t\t not patched\n");
 		}
 	}

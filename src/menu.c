@@ -30,7 +30,7 @@ void cursor_set(u8 row, u8 column) {
 	printf("\033[%i;%iH", row, column);
 }
 
-void text_newline(void) {
+void text_newline() {
 	printf("\n\033[%iC", TEXT_BASE_COL);
 }
 
