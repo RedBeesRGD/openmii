@@ -5,6 +5,12 @@
 #include "utils.h"
 #include "globals.h"
 
+void my_exit() {
+	CLEAR_SCREEN();
+	printf("   Goodbye!");
+	//WII_ReturnToMenu()
+	exit(0);
+}
 
 int print_color(const char *color, const char *fmt, ...)
 {
@@ -22,7 +28,7 @@ void die(const char* msg) {
 	printf("The OpenMii Installer couldn't continue due to a problem:\n\n%s\n\n", msg);
 	printf("Press any button to return to the Wii Menu.");
 	wait_for_pad();
-	WII_ReturnToMenu();
+	my_exit();
 }
 
 u32 wait_for_pad( void ) {
