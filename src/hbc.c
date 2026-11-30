@@ -9,6 +9,7 @@
 #include "utils.h"
 #include "menu.h"
 #include "3rdparty/gecko.h"
+#include "globals.h"
 
 #include "ohbc/hbc_content0.h"
 #include "ohbc/hbc_content1.h"
@@ -44,7 +45,7 @@ s32 install_hbc(void) {
 		goto fail;
 	}
 	
-	cfd = ES_AddContentStart(0x000100014F484243, 0);
+	cfd = ES_AddContentStart(HBC_TID, 0);
 	print_progress(cfd);
 	if (cfd < 0) {
 		gecko_printf("ES_AddContentStart(0) returned: %d", cfd);

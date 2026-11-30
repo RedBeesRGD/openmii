@@ -6,6 +6,7 @@
 #define CONSOLE_UNK 3
 #define CONSOLE_DOLPHIN 4
 #define CONSOLE_WIIU 5
+#define CONSOLE_KOREAN 6
 
 #define BOOTMII_YES 1
 #define BOOTMII_PARTIAL 2

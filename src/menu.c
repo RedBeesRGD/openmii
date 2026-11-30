@@ -17,6 +17,10 @@
 u8 gRow = MENU_BASE_ROW;
 u8 gColumn = 0;
 
+extern u8 can_hbc;
+
+u8 do_yesno_menu();
+
 typedef enum {
 	MenuOpt_InstallHbc = 0,
 	MenuOpt_InstallBootMii,
@@ -26,8 +30,19 @@ typedef enum {
 
 static const char *menu_opt_str_list[MenuOpt_Count] = {
 	"Install the Homebrew Channel",
-	"Install BootMii (as ",
+	"Install BootMii",
 	"Exit"
+};
+
+typedef enum {
+	YesNo_Yes = 0,
+	YesNo_No,
+	YesNo_Count
+} YesNo;
+
+static const char *yesno_opt_str_list[YesNo_Count] = {
+	"Yes, continue",
+	"No, take me back!"
 };
 
 void cursor_set(u8 row, u8 column) {
@@ -49,16 +64,33 @@ void handle_opt(u8 opt) {
 	switch(opt) {
 		case MenuOpt_InstallHbc:
 			subscreen();
-			printf("Installing the Homebrew Channel...");
-			s32 result = install_hbc();
-			text_newline();
-			if (result == 0) {
-				print_color(GREEN, "SUCCESS.");
+			if (!can_hbc) {
+				printf("Installing the Homebrew Channel is not supported on this console.");
+				printf("-> ");
+				print_color(INVERTED, "Go back");
+				while (wait_for_pad() != BUTTON_A) {
+					;;
+				}
+				do_main_menu();
 			} else {
-				print_color(RED, "Failure");
-				printf(": %d", result);
+				printf("Install the Homebrew Channel now?");
+				u8 answer = do_yesno_menu();
+				if (answer) {
+					subscreen();
+					printf("Installing the Homebrew Channel...");
+					s32 result = install_hbc();
+					text_newline();
+					if (result == 0) {
+						print_color(GREEN, "SUCCESS.");
+					} else {
+						print_color(RED, "Failure");
+						printf(": %d", result);
+					}
+					wait_for_pad();
+				} else {
+					do_main_menu();
+				}				
 			}
-			wait_for_pad();
 			break;
 		case MenuOpt_Exit:
 			my_exit();
@@ -73,27 +105,55 @@ u8 row_to_opt(u8 row) {
 	return row - MENU_BASE_ROW;
 }
 
-void do_main_menu( void ) {
-	extern u8 can_hbc;
-	extern u8 bootmii_status;
-
-	cursor_set(MENU_BASE_ROW - 1, 0);
+u8 do_yesno_menu() {
+	u8 baserow = 4;
+	gRow = baserow;
+	u8 yesno_opt_max = (YesNo_Count + (baserow-1));
+	cursor_set(baserow - 1, 0);
 	printf("\033[2K");
 
-	if (!can_hbc) {
-		gRow--;
+	while(1) {
+	//	subscreen();
+		cursor_set(baserow, 0);
+		for (int i = 0; i < YesNo_Count; i++) {
+			if (i == (gRow - baserow)) {
+				printf("   ");
+				print_color(INVERTED, "%s\n", yesno_opt_str_list[i]);
+			} else {
+				printf("   %s\n", yesno_opt_str_list[i]);
+			}
+		}
+
+		cursor_set(gRow, gColumn);
+		printf("->");
+		switch (wait_for_pad()) {
+			case BUTTON_DOWN:
+				if ((gRow + 1) > yesno_opt_max) break;
+				gRow++;
+				continue;
+				break;
+			case BUTTON_UP:
+				if ((gRow - 1) < baserow) break;
+				gRow--;
+				continue;
+				break;
+			case BUTTON_A:
+				if ((gRow - baserow) == YesNo_Yes) {
+					return 1;
+				} else {
+					return 0;
+				}
+				break;
+			default:
+				break;
+			}
+		}
 	}
 
-	const char* bootmii_ios_string = "Install BootMii (as IOS, sdboot, or nandboot)";
-	const char* bootmii_all_string = "Install BootMii (as boot2, IOS, sdboot or nandboot)";
-
-	const char* bootmii_string;
-
-	if (bootmii_status == BOOTMII_NO) {
-		bootmii_string = bootmii_ios_string;
-	} else {
-		bootmii_string = bootmii_all_string;
-	}
+void do_main_menu( void ) {
+	gRow = MENU_BASE_ROW;
+	cursor_set(MENU_BASE_ROW - 1, 0);
+	printf("\033[2K");
 
 	while(1) {
 		subscreen();
@@ -101,21 +161,8 @@ void do_main_menu( void ) {
 		for (int i = 0; i < MenuOpt_Count; i++) {
 			if (i == row_to_opt(gRow)) {
 				printf("   ");
-				if (i == MenuOpt_InstallBootMii) {
-					print_color(INVERTED, "%s\n", bootmii_string);
-					continue;
-				}
 				print_color(INVERTED, "%s\n", menu_opt_str_list[i]);
 			} else {
-				if ((i == MenuOpt_InstallHbc) && !can_hbc) {
-					print_color(GREY, "   %s\n", menu_opt_str_list[i]);
-					continue;
-				}
-
-				if (i == MenuOpt_InstallBootMii) {
-					printf("   %s\n", bootmii_string);
-					continue;
-				}
 				printf("   %s\n", menu_opt_str_list[i]);
 			}
 		}
@@ -129,7 +176,6 @@ void do_main_menu( void ) {
 				continue;
 				break;
 			case BUTTON_UP:
-				if ((row_to_opt(gRow - 1) == MenuOpt_InstallHbc) && !can_hbc) break;
 				if ((gRow - 1) < MENU_BASE_ROW) break;
 				gRow--;
 				continue;

@@ -15,4 +15,6 @@
 #define BUTTON_DOWN 0x0004
 #define BUTTON_UNK 0x777
 
+#define HBC_TID 0x000100014F484243
+
 #endif

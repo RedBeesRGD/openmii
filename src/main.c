@@ -83,7 +83,7 @@ int main( void ) {
 	
 	extern u8 console_type;
 
-	if (console_type != CONSOLE_DEVEL) {
+	if ((console_type != CONSOLE_DEVEL) && (console_type != CONSOLE_DOLPHIN)) {
 		if (!Restore_Trucha()) {
 			die("Failed to apply Trucha patches!");
 		}

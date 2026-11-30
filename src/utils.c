@@ -4,12 +4,24 @@
 
 #include "utils.h"
 #include "globals.h"
+#include "tests.h"
 
 void my_exit() {
 	CLEAR_SCREEN();
 	printf("   Goodbye!");
-	//WII_ReturnToMenu()
-	exit(0);
+	extern u8 is_ohbc_installed;
+	extern u8 console_type;
+
+	if (is_ohbc_installed) {
+		WII_LaunchTitle(HBC_TID);
+	} else {
+		if (console_type == CONSOLE_DOLPHIN) {
+			exit(0);
+		} else {
+			WII_ReturnToMenu();
+		}
+	}
+		
 }
 
 int print_color(const char *color, const char *fmt, ...)

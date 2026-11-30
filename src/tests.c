@@ -15,6 +15,7 @@ u8 console_type = CONSOLE_UNK;
 u8 bootmii_status = BOOTMII_NO;
 u8 can_hbc = 0;
 u8 tests_passed = 0;
+u8 is_ohbc_installed = 0;
 
 u8 get_console_type() {
 	if (IS_CAFE) return CONSOLE_WIIU;
@@ -35,13 +36,30 @@ u8 get_console_type() {
 			return CONSOLE_RETAIL;
 		case 0xA1:
 			return CONSOLE_DEVEL;
+		case 0x63:
+			return CONSOLE_KOREAN;
 		default:
 			return CONSOLE_UNK;
 	}
 }
 
+u8 is_title_installed(u64 title_id) {
+	s32 ret;
+	u32 x;
+
+	ret = ES_GetTitleContentsCount(title_id, &x);
+
+	if (ret < 0)
+		return 0;
+
+	if (x <= 0)
+		return 0;
+	
+	return 1;
+}
+
 u8 get_bootmii_status() {
-	if ((console_type != CONSOLE_RETAIL) && (console_type != CONSOLE_DEVEL)) {
+	if ((console_type != CONSOLE_RETAIL)) {
 		return BOOTMII_NO;
 	}
 
@@ -65,6 +83,7 @@ void run_tests() {
 	console_type = get_console_type();
 	if (console_type == CONSOLE_RETAIL) can_hbc = 1;
 	bootmii_status = get_bootmii_status();
+	is_ohbc_installed = is_title_installed(HBC_TID);
 
 	tests_passed += can_hbc;
 	tests_passed += bootmii_status;
@@ -135,6 +154,6 @@ void print_test_results() {
 	if (!tests_passed) {
 		my_exit();
 	}
-	
+
 	return;
 }
