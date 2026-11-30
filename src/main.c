@@ -13,6 +13,7 @@
 #include "bg.h"
 #include "menu.h"
 #include "tests.h"
+#include "3rdparty/gecko.h"
 
 static void *xfb = NULL;
 static GXRModeObj *rmode = NULL;
@@ -69,7 +70,7 @@ void libogc_init( void ) {
 
 int main( void ) {
 	libogc_init();
-	CON_EnableGecko(1, true);
+	gecko_init(1);
 
 	printf("\033[0;0H   Patching IOS..");
 
@@ -78,21 +79,70 @@ int main( void ) {
 	if (!Haxx_GetBusAccess()) {
 		die("Failed to get bus access!");
 	}
+	u8 console_type = get_console_type();
 
-	if (get_console_type() != CONSOLE_DEVEL) {
+	if (console_type != CONSOLE_DEVEL) {
 		if (!Restore_Trucha()) {
 			die("Failed to apply Trucha patches!");
 		}
 	}
-
-	CONSOLE_RESET();
+	CLEAR_SCREEN();
 
 	printf("   OpenMii Installer\n\n");
 
 	WPAD_Init(); // WPAD should be initialized after patching, apparently
 	
-	do_main_menu();
+	u8 can_hbc = 0;
 
-	// never reached
-	exit(0);
+	if (console_type == CONSOLE_RETAIL) can_hbc = 1;
+
+	printf("   The test results are in:");
+	
+	text_newline();
+	text_newline();
+
+	printf("The Homebrew Channel: ");
+	if (can_hbc) {
+		print_color(GREEN, "Can be installed");
+	} else {
+		print_color(RED, "Can NOT be installed");
+		text_newline();
+		printf("   Installation of the Homebrew Channel is currently");
+	    text_newline();
+		switch (console_type) {
+			case CONSOLE_DOLPHIN:
+				printf("   not supported on Dolphin.");
+				break;
+			case CONSOLE_WIIU:
+				printf("   not supported on the Wii U.");
+				break;
+			case CONSOLE_DEVEL:
+				printf("   not supported on development consoles.");
+				break;
+			default:
+				printf("   not supported for your console.");
+				break;
+		}
+	}
+
+	text_newline();
+	text_newline();
+
+	if (can_hbc) {
+		printf("-> ");
+		print_color(INVERTED, "Continue");
+	} else {
+		printf("-> ");
+		print_color(INVERTED, "Exit");
+	}
+
+	while (wait_for_pad() != BUTTON_A) {
+		;;
+	}
+	
+	if(can_hbc) {
+		do_main_menu();
+	} else {
+		exit(0);
+	}
 }

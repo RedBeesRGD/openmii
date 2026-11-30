@@ -7,7 +7,7 @@
 #include "utils.h"
 #include "hbc.h"
 
-#define MENU_BASE_ROW 3
+#define MENU_BASE_ROW 2
 #define TEXT_BASE_COL 3
 
 #define OPT_MAX (MenuOpt_Count + (MENU_BASE_ROW-1))
@@ -35,11 +35,10 @@ void text_newline() {
 }
 
 void subscreen( void ) {
-	cursor_set(MENU_BASE_ROW, 0); // clear cursor
+	cursor_set(MENU_BASE_ROW, 0);
 	printf("\033[J");
 
-	cursor_set(MENU_BASE_ROW, TEXT_BASE_COL); // clear contents
-	printf("\033[J");
+	cursor_set(MENU_BASE_ROW, TEXT_BASE_COL);
 }
 
 void handle_opt(u8 opt) {
@@ -47,12 +46,19 @@ void handle_opt(u8 opt) {
 		case MenuOpt_InstallHbc:
 			subscreen();
 			printf("Installing the Homebrew Channel...");
-			install_hbc();
+			s32 result = install_hbc();
 			text_newline();
-			printf("Done.");
+			if (result == 0) {
+				print_color(GREEN, "SUCCESS.");
+			} else {
+				print_color(RED, "Failure");
+				printf(": %d", result);
+			}
 			wait_for_pad();
 			break;
 		case MenuOpt_Exit:
+			CLEAR_SCREEN();
+			printf("   Goodbye!");
 			exit(0);
 			break;
 		default:
@@ -68,11 +74,19 @@ u8 row_to_opt(u8 row) {
 }
 
 void do_main_menu( void ) {
+	cursor_set(MENU_BASE_ROW - 1, 0);
+	printf("\033[2K");
+	
 	while(1) {
 		subscreen();
 		cursor_set(MENU_BASE_ROW, 0);
 		for (int i = 0; i < MenuOpt_Count; i++) {
-			printf("   %s\n", menu_opt_str_list[i]);
+			if (i == row_to_opt(gRow)) {
+				printf("   ");
+				print_color(INVERTED, "%s\n", menu_opt_str_list[i]);
+			} else {
+				printf("   %s\n", menu_opt_str_list[i]);
+			}
 		}
 
 		cursor_set(gRow, gColumn);

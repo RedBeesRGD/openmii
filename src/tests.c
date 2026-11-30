@@ -11,6 +11,15 @@
 #include "tests.h"
 
 u8 get_console_type() {
+	if (IS_CAFE) return CONSOLE_WIIU;
+
+        int fd = IOS_Open("/dev/dolphin", 1);
+        if(fd >= 0) {
+                IOS_Close(fd);
+                return CONSOLE_DOLPHIN;
+        }
+        IOS_Close(fd);
+
 	u8 otp_data[128];
 
 	otp_read(&otp_data, 0x14, 0x10);

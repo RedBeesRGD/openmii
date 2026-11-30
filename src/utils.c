@@ -5,7 +5,9 @@
 #include "utils.h"
 #include "globals.h"
 
-int print_color(const char *color, const char *fmt, ...) {
+
+int print_color(const char *color, const char *fmt, ...)
+{
     va_list args;
     va_start(args, fmt);
     fputs(color, stdout);
@@ -16,7 +18,7 @@ int print_color(const char *color, const char *fmt, ...) {
 }
 
 void die(const char* msg) {
-	CONSOLE_RESET();
+	CLEAR_SCREEN();
 	printf("The OpenMii Installer couldn't continue due to a problem:\n\n%s\n\n", msg);
 	printf("Press any button to return to the Wii Menu.");
 	wait_for_pad();

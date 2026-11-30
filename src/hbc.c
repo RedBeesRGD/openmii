@@ -8,6 +8,7 @@
 #include "hbc.h"
 #include "utils.h"
 #include "menu.h"
+#include "3rdparty/gecko.h"
 
 #include "ohbc/hbc_content0.h"
 #include "ohbc/hbc_content1.h"
@@ -24,7 +25,7 @@ void print_progress(s32 ret) {
 	}
 }
 
-s8 install_hbc(void) {
+s32 install_hbc(void) {
 	s32 ret, cfd;
 	s32 BLK_SIZE = 1024, offset = 0, size;
 	u8 *contentBuffer = (u8 *)memalign(32, BLK_SIZE);
@@ -32,21 +33,21 @@ s8 install_hbc(void) {
 	ret = ES_AddTicket((signed_blob *)hbc_tik, hbc_tik_size, (signed_blob *)hbc_certs, hbc_certs_size, NULL, 0);
 	print_progress(ret);
 	if (ret < 0) {
-		printf("ES_AddTicket returned: %d", ret);
+		gecko_printf("ES_AddTicket returned: %d", ret);
 		goto fail;
 	}
 	
 	ret = ES_AddTitleStart((signed_blob *)hbc_tmd, hbc_tmd_size, (signed_blob *)hbc_certs, hbc_certs_size, NULL, 0);
 	print_progress(ret);
 	if (ret < 0) {
-		printf("ES_AddTitleStart returned: %d", ret);
+		gecko_printf("ES_AddTitleStart returned: %d", ret);
 		goto fail;
 	}
 	
 	cfd = ES_AddContentStart(0x000100014F484243, 0);
 	print_progress(cfd);
 	if (cfd < 0) {
-		printf("ES_AddContentStart(0) returned: %d", cfd);
+		gecko_printf("ES_AddContentStart(0) returned: %d", cfd);
 		goto fail;
 	}
 	
@@ -58,21 +59,21 @@ s8 install_hbc(void) {
 	}
 	print_progress(ret);
 	if (ret < 0) {
-		printf("ES_AddContentData(0) returned: %d", ret);
+		gecko_printf("ES_AddContentData(0) returned: %d", ret);
 		goto fail;
 	}
 	
 	ret = ES_AddContentFinish(cfd);
 	print_progress(ret);
 	if (ret < 0) {
-		printf("ES_AddContentFinish(0) returned: %d", ret);
+		gecko_printf("ES_AddContentFinish(0) returned: %d", ret);
 		goto fail;
 	}
 	
 	cfd = ES_AddContentStart(0x000100014F484243, 1);
 	print_progress(cfd);
 	if (cfd < 0) {
-		printf("ES_AddContentStart(1) returned: %d", cfd);
+		gecko_printf("ES_AddContentStart(1) returned: %d", cfd);
 		goto fail;
 	}
 	
@@ -86,28 +87,34 @@ s8 install_hbc(void) {
 	}
 	print_progress(ret);
 	if (ret < 0) {
-		printf("ES_AddContentData(1) returned: %d", ret);
+		gecko_printf("ES_AddContentData(1) returned: %d", ret);
 		goto fail;
 	}
 	
 	ret = ES_AddContentFinish(cfd);
 	print_progress(ret);
 	if (ret < 0) {
-		printf("ES_AddContentFinish(1) returned: %d", ret);
+		gecko_printf("ES_AddContentFinish(1) returned: %d", ret);
 		goto fail;
 	}
 
 	ret = ES_AddTitleFinish();
 	print_progress(ret);
 	if (ret < 0) {
-		printf("ES_AddTitleFinish returned: %d", ret);
+		gecko_printf("ES_AddTitleFinish returned: %d", ret);
+		goto fail;
 	}
+	
+	goto out;
 
 fail:
+	ES_AddTitleCancel();
+
+out:
 	if (contentBuffer != NULL) {
 		free(contentBuffer);
 	}
 
-	return (ret < 0) ? -1 : 0;
+	return ret;
 }
 

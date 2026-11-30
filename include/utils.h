@@ -1,17 +1,14 @@
 #ifndef _UTILS_H_
 #define _UTILS_H_
 
-#define RED     "\x1b[31m"
-#define GREEN   "\x1b[32m"
-#define YELLOW  "\x1b[33m"
-#define BLUE    "\x1b[34m"
+#define RED     "\x1b[31;1m"
+#define GREEN   "\x1b[32;1m"
+#define YELLOW  "\x1b[33;1m"
+#define BLUE    "\x1b[34;1m"
 
-#define BRIGHT_RED     "\x1b[1;31m"
-#define BRIGHT_GREEN   "\x1b[1;32m"
-#define BRIGHT_YELLOW  "\x1b[1;33m"
-#define BRIGHT_BLUE    "\x1b[1;34m"
+#define INVERTED "\x1b[47m\x1b[30m"
 
-#define COLOR_RESET "\x1b[0m"
+#define COLOR_RESET "\x1b[39m\x1b[40m"
 
 int print_color(const char *color, const char *fmt, ...);
 
