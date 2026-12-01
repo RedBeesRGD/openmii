@@ -81,13 +81,18 @@ void handle_opt(u8 opt) {
 					printf("Installing the Homebrew Channel...");
 					s32 result = install_hbc();
 					text_newline();
+					text_newline();
 					if (result == 0) {
 						print_color(GREEN, "SUCCESS.");
 					} else {
 						print_color(RED, "Failure");
 						printf(": %d", result);
 					}
+					text_newline();
+					text_newline();
+					printf("Press any button to return to the main menu.");
 					wait_for_pad();
+					do_main_menu();
 				} else {
 					do_main_menu();
 				}				
@@ -111,13 +116,18 @@ void handle_opt(u8 opt) {
 					printf("Installing BootMii as IOS...");
 					s32 result = install_bootmii_ios();
 					text_newline();
+					text_newline();
 					if (result == 0) {
 						print_color(GREEN, "SUCCESS.");
 					} else {
 						print_color(RED, "Failure");
 						printf(": %d", result);
 					}
+					text_newline();
+					text_newline();
+					printf("Press any button to return to the main menu.");
 					wait_for_pad();
+					do_main_menu();
 				} else {
 					do_main_menu();
 				}
