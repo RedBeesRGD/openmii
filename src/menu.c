@@ -5,7 +5,7 @@
 #include "menu.h"
 #include "globals.h"
 #include "utils.h"
-#include "hbc.h"
+#include "wad.h"
 #include "3rdparty/gecko.h"
 #include "tests.h"
 
@@ -18,6 +18,7 @@ u8 gRow = MENU_BASE_ROW;
 u8 gColumn = 0;
 
 extern u8 can_hbc;
+extern u8 bootmii_status;
 
 u8 do_yesno_menu();
 
@@ -90,6 +91,36 @@ void handle_opt(u8 opt) {
 				} else {
 					do_main_menu();
 				}				
+			}
+			break;
+		case MenuOpt_InstallBootMii:
+			subscreen();
+			if (bootmii_status == BOOTMII_NO) {
+				printf("Installing BootMii is not supported on this console.");
+				printf("-> ");
+				print_color(INVERTED, "Go back");
+				while (wait_for_pad() != BUTTON_A) {
+					;;
+				}
+				do_main_menu();
+			} else {
+				printf("Install BootMii (as IOS) now?");
+				u8 answer = do_yesno_menu();
+				if (answer) {
+					subscreen();
+					printf("Installing BootMii as IOS...");
+					s32 result = install_bootmii_ios();
+					text_newline();
+					if (result == 0) {
+						print_color(GREEN, "SUCCESS.");
+					} else {
+						print_color(RED, "Failure");
+						printf(": %d", result);
+					}
+					wait_for_pad();
+				} else {
+					do_main_menu();
+				}
 			}
 			break;
 		case MenuOpt_Exit:

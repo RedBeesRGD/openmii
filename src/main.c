@@ -6,7 +6,7 @@
 
 #include "utils.h"
 #include "3rdparty/haxx.h"
-#include "hbc.h"
+#include "wad.h"
 #include "3rdparty/runtimeiospatch.h"
 #include "globals.h"
 #include "3rdparty/pngu.h"
