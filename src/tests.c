@@ -59,7 +59,7 @@ u8 is_title_installed(u64 title_id) {
 }
 
 u8 get_bootmii_status() {
-	if ((console_type != CONSOLE_RETAIL)) {
+	if ((console_type != CONSOLE_RETAIL) && (console_type != CONSOLE_DEVEL)) {
 		return BOOTMII_NO;
 	}
 
@@ -69,9 +69,9 @@ u8 get_bootmii_status() {
 
 	switch (otp_data[0]) {
 		case 0xB3:
-			return BOOTMII_YES;
+			return BOOTMII_PARTIAL;
 		case 0xEF:
-			return BOOTMII_YES;
+			return BOOTMII_PARTIAL;
 		case 0x00:
 			return BOOTMII_YES; // as boot1, even
 		default:

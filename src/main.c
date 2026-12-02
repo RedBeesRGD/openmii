@@ -14,9 +14,14 @@
 #include "menu.h"
 #include "tests.h"
 #include "3rdparty/gecko.h"
+#include "boot2.h"
 
 static void *xfb = NULL;
 static GXRModeObj *rmode = NULL;
+
+static int dev_flash_access_count = 0;
+static int fat_init_count = 0;
+
 
 s32 bg_init ( void ) {
 	IMGCTX ctx = NULL;
@@ -70,6 +75,7 @@ void libogc_init( void ) {
 
 int main( void ) {
 	libogc_init();
+	int ret = 0;
 	gecko_init(1);
 
 	printf("\033[0;0H   Patching IOS..");
@@ -82,6 +88,28 @@ int main( void ) {
 	run_tests();
 	
 	extern u8 console_type;
+	extern u8 bootmii_status;
+
+	if (bootmii_status != BOOTMII_NO) {
+		Fix_ES_ImportBoot();
+		Enable_DevFlash();
+		while (NANDFlashInit() < 0) {
+		dev_flash_access_count++;
+
+		ret = exit_on_error(dev_flash_access_count, 2000, "NANDFlashInit()", -2);
+
+			if (ret != 0) {
+				die("Failed to apply /dev/flash patches!");
+			}
+		}
+		gecko_printf("Took %d iterations until filesystem was available\n", fat_init_count);
+		gecko_printf("Took %d iterations until /dev/flash was available\n", dev_flash_access_count);
+	
+		/* [root1024]: After getting a working FD for /dev/flash, revert the patch so we get access
+	 	* to /dev/boot2 once again. */
+	
+		Enable_DevBoot2();
+	}
 
 	if ((console_type != CONSOLE_DEVEL) && (console_type != CONSOLE_DOLPHIN)) {
 		if (!Restore_Trucha()) {

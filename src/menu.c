@@ -8,11 +8,10 @@
 #include "wad.h"
 #include "3rdparty/gecko.h"
 #include "tests.h"
+#include "boot2.h"
 
 #define MENU_BASE_ROW 2
 #define TEXT_BASE_COL 3
-
-#define OPT_MAX (MenuOpt_Count + (MENU_BASE_ROW-1))
 
 u8 gRow = MENU_BASE_ROW;
 u8 gColumn = 0;
@@ -21,6 +20,7 @@ extern u8 can_hbc;
 extern u8 bootmii_status;
 
 u8 do_yesno_menu();
+void do_bootmii_menu();
 
 typedef enum {
 	MenuOpt_InstallHbc = 0,
@@ -46,6 +46,29 @@ static const char *yesno_opt_str_list[YesNo_Count] = {
 	"No, take me back!"
 };
 
+typedef enum {
+	BootMiiOpt_InstallIOS = 0,
+	BootMiiOpt_InstallBoot2,
+	BootMiiOpt_InstallSDBoot,
+	BootMiiOpt_InstallNANDBoot,
+	BootMiiOpt_PrepareSDCard,
+	BootMiiOpt_GoBack,
+	BootMiiOpt_Count
+} BootMiiOpt;
+
+static const char *bootmii_opt_str_list[BootMiiOpt_Count] = {
+	"Install BootMii (as IOS)",
+	"Install BootMii (as boot2)",
+	"Install BootMii (as sdboot)",
+	"Install BootMii (as nandboot)",
+	"Prepare an SD card",
+	"Go back"
+};
+
+u8 get_max_opt(u8 count, u8 baserow) {
+	return (count + (baserow-1));
+}
+
 void cursor_set(u8 row, u8 column) {
 	printf("\033[%i;%iH", row, column);
 }
@@ -59,6 +82,65 @@ void subscreen( void ) {
 	printf("\033[J");
 
 	cursor_set(MENU_BASE_ROW, TEXT_BASE_COL);
+}
+
+void handle_opt_bootmii(u8 opt) {
+	u8 answer = 0;
+	switch(opt) {
+		case BootMiiOpt_InstallIOS:
+				printf("Install BootMii (as IOS) now?");
+				answer = do_yesno_menu();
+				if (answer) {
+					subscreen();
+					printf("Installing BootMii as IOS...");
+					s32 result = install_bootmii_ios();
+					text_newline();
+					text_newline();
+					if (result == 0) {
+						print_color(GREEN, "SUCCESS.");
+					} else {
+						print_color(RED, "Failure");
+						printf(": %d", result);
+					}
+					text_newline();
+					text_newline();
+					printf("Press any button to return to the main menu.");
+					wait_for_pad();
+					do_main_menu();
+				} else {
+					do_main_menu();
+				}
+				break;
+		case BootMiiOpt_InstallBoot2:
+				printf("Install BootMii (as boot2) now?");
+				answer = do_yesno_menu();
+				if (answer) {
+					subscreen();
+					printf("Installing BootMii as boot2...");
+					s32 result = install_bootmii_boot2();
+					text_newline();
+					text_newline();
+					if (result == 0) {
+						print_color(GREEN, "SUCCESS.");
+					} else {
+						print_color(RED, "Failure"); // RIP
+						printf(": %d", result);
+					}
+					text_newline();
+					text_newline();
+					printf("Press any button to return to the main menu.");
+					wait_for_pad();
+					do_main_menu();
+				} else {
+					do_main_menu();
+				}
+				break;
+		case BootMiiOpt_GoBack:
+				do_main_menu();
+				break;
+		default:
+				break;
+	}
 }
 
 void handle_opt(u8 opt) {
@@ -99,8 +181,8 @@ void handle_opt(u8 opt) {
 			}
 			break;
 		case MenuOpt_InstallBootMii:
-			subscreen();
 			if (bootmii_status == BOOTMII_NO) {
+				subscreen();
 				printf("Installing BootMii is not supported on this console.");
 				printf("-> ");
 				print_color(INVERTED, "Go back");
@@ -109,28 +191,7 @@ void handle_opt(u8 opt) {
 				}
 				do_main_menu();
 			} else {
-				printf("Install BootMii (as IOS) now?");
-				u8 answer = do_yesno_menu();
-				if (answer) {
-					subscreen();
-					printf("Installing BootMii as IOS...");
-					s32 result = install_bootmii_ios();
-					text_newline();
-					text_newline();
-					if (result == 0) {
-						print_color(GREEN, "SUCCESS.");
-					} else {
-						print_color(RED, "Failure");
-						printf(": %d", result);
-					}
-					text_newline();
-					text_newline();
-					printf("Press any button to return to the main menu.");
-					wait_for_pad();
-					do_main_menu();
-				} else {
-					do_main_menu();
-				}
+				do_bootmii_menu();
 			}
 			break;
 		case MenuOpt_Exit:
@@ -142,14 +203,73 @@ void handle_opt(u8 opt) {
 		}
 }
 
-u8 row_to_opt(u8 row) {
-	return row - MENU_BASE_ROW;
+u8 row_to_opt(u8 row, u8 baserow) {
+	return row - baserow;
+}
+
+void do_bootmii_menu() {
+	gRow = MENU_BASE_ROW;
+	cursor_set(MENU_BASE_ROW - 1, 0);
+	printf("\033[2K");
+
+	u8 max_opt = get_max_opt(BootMiiOpt_Count, MENU_BASE_ROW);
+
+	while(1) {
+		subscreen();
+		cursor_set(MENU_BASE_ROW, 0);
+		for (int i = 0; i < BootMiiOpt_Count; i++) {
+			if (i == row_to_opt(gRow, MENU_BASE_ROW)) {
+				printf("   ");
+				print_color(INVERTED, "%s\n", bootmii_opt_str_list[i]);
+			} else {
+				if (bootmii_status == BOOTMII_PARTIAL) {
+					if (i == BootMiiOpt_InstallBoot2) {
+						continue;
+					}
+				}
+				printf("   %s\n", bootmii_opt_str_list[i]);
+			}
+		}
+
+		cursor_set(gRow, gColumn);
+		printf("->");
+		switch (wait_for_pad()) {
+			case BUTTON_DOWN:
+				if (bootmii_status == BOOTMII_PARTIAL) {
+					if(row_to_opt(gRow+1, MENU_BASE_ROW) == BootMiiOpt_InstallBoot2) {
+						gRow += 2;
+						continue;
+					}
+				}
+				if ((gRow + 1) > max_opt) break;
+				gRow++;
+				continue;
+				break;
+			case BUTTON_UP:
+				if (bootmii_status == BOOTMII_PARTIAL) {
+					if (row_to_opt(gRow-1, MENU_BASE_ROW) == BootMiiOpt_InstallBoot2) {
+						gRow -= 2;
+						continue;
+					}
+				}
+				if ((gRow - 1) < MENU_BASE_ROW) break;
+				gRow--;
+				continue;
+				break;
+			case BUTTON_A:
+				handle_opt_bootmii(row_to_opt(gRow, MENU_BASE_ROW));
+				break;
+			default:
+				break;
+			}
+	}
+
 }
 
 u8 do_yesno_menu() {
 	u8 baserow = 4;
 	gRow = baserow;
-	u8 yesno_opt_max = (YesNo_Count + (baserow-1));
+	u8 yesno_opt_max = get_max_opt(YesNo_Count, baserow);
 	cursor_set(baserow - 1, 0);
 	printf("\033[2K");
 
@@ -196,11 +316,13 @@ void do_main_menu( void ) {
 	cursor_set(MENU_BASE_ROW - 1, 0);
 	printf("\033[2K");
 
+	u8 max_opt = get_max_opt(MenuOpt_Count, MENU_BASE_ROW);
+
 	while(1) {
 		subscreen();
 		cursor_set(MENU_BASE_ROW, 0);
 		for (int i = 0; i < MenuOpt_Count; i++) {
-			if (i == row_to_opt(gRow)) {
+			if (i == row_to_opt(gRow, MENU_BASE_ROW)) {
 				printf("   ");
 				print_color(INVERTED, "%s\n", menu_opt_str_list[i]);
 			} else {
@@ -212,7 +334,7 @@ void do_main_menu( void ) {
 		printf("->");
 		switch (wait_for_pad()) {
 			case BUTTON_DOWN:
-				if ((gRow + 1) > OPT_MAX) break;
+				if ((gRow + 1) > max_opt) break;
 				gRow++;
 				continue;
 				break;
@@ -222,7 +344,7 @@ void do_main_menu( void ) {
 				continue;
 				break;
 			case BUTTON_A:
-				handle_opt(row_to_opt(gRow));
+				handle_opt(row_to_opt(gRow, MENU_BASE_ROW));
 				break;
 			default:
 				break;

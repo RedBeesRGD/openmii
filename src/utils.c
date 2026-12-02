@@ -1,10 +1,36 @@
 #include <gccore.h>
 #include <stdlib.h>
 #include <wiiuse/wpad.h>
+#include <unistd.h>
 
 #include "utils.h"
 #include "globals.h"
 #include "tests.h"
+#include "3rdparty/gecko.h"
+
+int exit_on_error(int check_value, int check_amount, char *string, int error_code)
+{
+	/* [nitr8]: check if we reached about "check_amount" iterations on "check_value" */
+	if ((check_value % check_amount) == 0)
+	{
+		/* [nitr8]: if "check_value" reached amount of "check_amount": */
+
+		/* [nitr8]: print error */
+		gecko_printf("\n");
+		gecko_printf("%s took too long - please retry (restart this app)\n", string);
+		gecko_printf("\n");
+		gecko_printf("Exiting...\n");
+
+		/* [nitr8]: wait a while for the user to read the message */
+		sleep(3);
+
+		/* [nitr8]: return "error_code"  */
+		return error_code;
+	}
+
+	return 0;
+}
+
 
 void my_exit() {
 	CLEAR_SCREEN();

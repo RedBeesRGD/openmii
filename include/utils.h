@@ -13,8 +13,16 @@
 
 int print_color(const char *color, const char *fmt, ...);
 
+int exit_on_error(int check_value, int check_amount, char *string, int error_code);
+
 void die(const char* msg);
 u32 wait_for_pad( void );
 void my_exit();
+
+#define ALIGNED(x)   __attribute__((aligned(x)))
+
+#define MISSING_FILE        -1
+#define ERASE_ERROR         -2
+#define SEEK_ERROR          -3
 
 #endif
