@@ -18,6 +18,7 @@ u8 gColumn = 0;
 
 extern u8 can_hbc;
 extern u8 bootmii_status;
+extern u8 console_type;
 
 u8 do_yesno_menu();
 void do_bootmii_menu();
@@ -86,6 +87,8 @@ void subscreen( void ) {
 
 void handle_opt_bootmii(u8 opt) {
 	u8 answer = 0;
+	s32 result = 0;
+	subscreen();
 	switch(opt) {
 		case BootMiiOpt_InstallIOS:
 				printf("Install BootMii (as IOS) now?");
@@ -117,7 +120,11 @@ void handle_opt_bootmii(u8 opt) {
 				if (answer) {
 					subscreen();
 					printf("Installing BootMii as boot2...");
-					s32 result = install_bootmii_boot2();
+					if (console_type == CONSOLE_DEVEL) {
+						result = install_bootmii_boot2_d();
+					} else {
+						result = install_bootmii_boot2_r();
+					}
 					text_newline();
 					text_newline();
 					if (result == 0) {

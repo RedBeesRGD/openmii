@@ -37,6 +37,7 @@
 #define BLOCK_SIZE		64
 
 s32 NANDFlashInit(void);
-s32 install_bootmii_boot2();
+s32 install_bootmii_boot2_r();
+s32 install_bootmii_boot2_d();
 
 #endif

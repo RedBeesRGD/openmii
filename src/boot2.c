@@ -9,6 +9,7 @@
 #include "boot2.h"
 #include "3rdparty/gecko.h"
 
+#include "bootmii_blocks_r.h"
 #include "bootmii_blocks_d.h"
 
 #define BOOT2_FULL_FLASH_START 1
@@ -116,7 +117,24 @@ static s32 __flashBlock(u8* data, int blockno)
 	return 0;
 }
 
-s32 install_bootmii_boot2( ) {
+s32 install_bootmii_boot2_r( ) {
+	int block;
+	const u8* data = (const u8*)bootmii_blocks_r;
+
+	if(bootmii_blocks_r_size < (BOOT2_FULL_FLASH_END - BOOT2_FULL_FLASH_START + 1) * NAND_BLOCK_SIZE)
+		return MISSING_FILE;
+
+	for(block = BOOT2_FULL_FLASH_START; block <= BOOT2_FULL_FLASH_END; block++)
+	{
+		const u8* blockData = data + (block - BOOT2_FULL_FLASH_START) * NAND_BLOCK_SIZE;
+			gecko_printf(" [+] Flashing block %d...\n", block);
+			__flashBlock((u8*)blockData, block);
+	}
+
+	return 0;
+}
+
+s32 install_bootmii_boot2_d( ) {
 	int block;
 	const u8* data = (const u8*)bootmii_blocks_d;
 

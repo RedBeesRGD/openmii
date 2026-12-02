@@ -69,9 +69,9 @@ u8 get_bootmii_status() {
 
 	switch (otp_data[0]) {
 		case 0xB3:
-			return BOOTMII_PARTIAL;
+			return BOOTMII_YES;
 		case 0xEF:
-			return BOOTMII_PARTIAL;
+			return BOOTMII_YES;
 		case 0x00:
 			return BOOTMII_YES; // as boot1, even
 		default:
