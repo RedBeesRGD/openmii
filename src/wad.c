@@ -10,6 +10,7 @@
 #include "menu.h"
 #include "3rdparty/gecko.h"
 #include "globals.h"
+#include "tests.h"
 
 #include "ohbc/hbc_content0.h"
 #include "ohbc/hbc_content1.h"
@@ -18,9 +19,12 @@
 #include "ohbc/hbc_tmd.h"
 
 #include "bootmii_ios_r.h"
+#include "bootmii_ios_d.h"
 
 #define ALIGN64(x) (((x) + 0x3F) & ~0x3F)
 #define ALIGN16(x) (((x) + 0x0F) & ~0x0F)
+
+extern u8 console_type;
 
 void print_progress(s32 ret) {
 	if(ret == 0) {
@@ -31,34 +35,34 @@ void print_progress(s32 ret) {
 	}
 }
 
-s32 install_bootmii_ios(void) {
+s32 install_wad(u8 *wad) {
 	s32 ret = 0, cfd;
 	s32 BLK_SIZE = 1024;
 	u32 offset, size, i;
 	u8 *contentBuffer = (u8 *)memalign(32, BLK_SIZE);
 
-	u8 *wad = (u8 *)bootmii_ios_r;
+	//u8 *wad = (u8 *)bootmii_ios_r;
 	u32 certs_size = *(u32 *)(wad + 0x08);
 	u32 tik_size   = *(u32 *)(wad + 0x10);
 	u32 tmd_size   = *(u32 *)(wad + 0x14);
 
-	u8 *bootmii_certs = wad + ALIGN64(*(u32 *)(wad + 0x00));
-	u8 *bootmii_tik   = bootmii_certs + ALIGN64(certs_size);
-	u8 *bootmii_tmd   = bootmii_tik   + ALIGN64(tik_size);
-	u8 *content   = bootmii_tmd   + ALIGN64(tmd_size);
+	u8 *certs = wad + ALIGN64(*(u32 *)(wad + 0x00));
+	u8 *tik   = certs + ALIGN64(certs_size);
+	u8 *tmd_ptr   = tik   + ALIGN64(tik_size);
+	u8 *content   = tmd_ptr   + ALIGN64(tmd_size);
 
-	tmd *p_tmd = (tmd *)SIGNATURE_PAYLOAD((signed_blob *)bootmii_tmd);
+	tmd *p_tmd = (tmd *)SIGNATURE_PAYLOAD((signed_blob *)tmd_ptr);
 
 	if (contentBuffer == NULL) return -1;
 
-	ret = ES_AddTicket((signed_blob *)bootmii_tik, tik_size, (signed_blob *)bootmii_certs, certs_size, NULL, 0);
+	ret = ES_AddTicket((signed_blob *)tik, tik_size, (signed_blob *)certs, certs_size, NULL, 0);
 	print_progress(ret);
 	if (ret < 0) {
 		gecko_printf("ES_AddTicket returned: %d", ret);
 		goto fail;
 	}
 
-	ret = ES_AddTitleStart((signed_blob *)bootmii_tmd, tmd_size, (signed_blob *)bootmii_certs, certs_size, NULL, 0);
+	ret = ES_AddTitleStart((signed_blob *)tmd_ptr, tmd_size, (signed_blob *)certs, certs_size, NULL, 0);
 	print_progress(ret);
 	if (ret < 0) {
 		gecko_printf("ES_AddTitleStart returned: %d", ret);
@@ -119,6 +123,14 @@ out:
 	}
 
 	return ret;
+}
+
+s32 install_bootmii_ios(void) {
+	if (console_type == CONSOLE_RETAIL) {
+		return install_wad((u8 *)bootmii_ios_r);
+	} else {
+		return install_wad((u8 *)bootmii_ios_d);
+	}
 }
 
 s32 install_hbc(void) {

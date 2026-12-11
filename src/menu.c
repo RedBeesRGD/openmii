@@ -85,13 +85,12 @@ u8 bootmii_handler(u8 opt) {
 	subscreen(2);
 	switch(opt) {
 		case BootMiiOpt_InstallIOS:
-				if (console_type != CONSOLE_RETAIL) break;
 				printf("Install BootMii (as IOS) now?");
 				answer = do_yesno_menu();
 				if (answer) {
 					subscreen(2);
 					printf("Installing BootMii as IOS...");
-					s32 result = install_bootmii_ios();
+					result = install_bootmii_ios();
 					text_newline();
 					text_newline();
 					if (result == 0) {

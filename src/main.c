@@ -76,7 +76,7 @@ void libogc_init( void ) {
 int main( void ) {
 	libogc_init();
 	int ret = 0;
-	gecko_init(1);
+	gecko_init();
 
 	printf("\033[0;0H   Patching IOS..");
 
