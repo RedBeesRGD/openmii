@@ -19,7 +19,7 @@ Copyright (C) 2009		Andre Heider "dhewg" <dhewg@wiibrew.org>
 extern "C" {
 #endif
 
-void gecko_init(int port);
+void gecko_init();
 int gecko_printf(const char *str, ...);
 
 /* [nitr8]: Added */

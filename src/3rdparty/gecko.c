@@ -407,7 +407,7 @@ int gecko_printf(const char *fmt, ...)
 #endif
 
 /* [nitr8]: Add support for output to a specific EXI port */
-void gecko_init(int port)
+void gecko_init()
 {
 /* [nitr8]: Not working yet... */
 #ifndef SCREEN_TO_CONSOLE_OUTPUT
