@@ -81,7 +81,7 @@ u8 get_bootmii_status() {
 
 void run_tests() {
 	console_type = get_console_type();
-	if (console_type == CONSOLE_RETAIL) can_hbc = 1;
+	if ((console_type == CONSOLE_RETAIL) || (console_type == CONSOLE_DEVEL)) can_hbc = 1;
 	bootmii_status = get_bootmii_status();
 	is_ohbc_installed = is_title_installed(HBC_TID);
 
