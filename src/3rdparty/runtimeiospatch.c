@@ -280,7 +280,7 @@ s32 Disable_FlashECCCheck(void)
 		s32 count = 0;
 
 		disable_memory_protection();
-		count += apply_patch("Flash ECC Check (disable)", flash_ecc_check_old, sizeof(flash_ecc_check_old), flash_ecc_check_new, sizeof(flash_ecc_check_new), 0, true);
+		count += apply_patch("Flash ECC Check (disable)", flash_ecc_check_old, sizeof(flash_ecc_check_old), flash_ecc_check_new, sizeof(flash_ecc_check_new), 0, false);
 		
 		return count;
 	}
@@ -298,7 +298,7 @@ s32 Enable_FlashECCCheck(void)
 		s32 count = 0;
 
 		disable_memory_protection();
-		count += apply_patch("Flash ECC Check (enable)", flash_ecc_check_new, sizeof(flash_ecc_check_new), flash_ecc_check_old, sizeof(flash_ecc_check_old), 0, true);
+		count += apply_patch("Flash ECC Check (enable)", flash_ecc_check_new, sizeof(flash_ecc_check_new), flash_ecc_check_old, sizeof(flash_ecc_check_old), 0, false);
 		
 		return count;
 	}

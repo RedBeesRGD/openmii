@@ -85,12 +85,19 @@ int main( void ) {
 	if (!Haxx_GetBusAccess()) {
 		die("Failed to get bus access!");
 	}
-	run_tests();
-	
 	extern u8 console_type;
-	extern u8 bootmii_status;
 
-	if (bootmii_status != BOOTMII_NO) {
+	console_type = get_console_type();
+
+	if (console_type == CONSOLE_DOLPHIN) {
+		die("The OpenMii Installer currently does not support Dolphin.");
+	}
+
+	if (console_type == CONSOLE_UNK) {
+		die("The OpenMii Installer currently does not support this type of console.");
+	}
+
+	if (console_type != CONSOLE_WIIU) {
 		Fix_ES_ImportBoot();
 		Enable_DevFlash();
 		while (NANDFlashInit() < 0) {
@@ -111,10 +118,10 @@ int main( void ) {
 		Enable_DevBoot2();
 	}
 
-	if ((console_type != CONSOLE_DEVEL) && (console_type != CONSOLE_DOLPHIN)) {
-		if (!Restore_Trucha()) {
-			die("Failed to apply Trucha patches!");
-		}
+	run_tests();
+
+	if (!Restore_Trucha()) {
+		die("Failed to apply Trucha patches!");
 	}
 	CLEAR_SCREEN();
 

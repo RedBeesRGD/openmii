@@ -14,6 +14,7 @@
 
 #define IS_CAFE (*(vu16*)0xcd8005a0 == 0xCAFE)
 
+u8 get_console_type();
 void run_tests();
 void print_test_results();
 

@@ -115,11 +115,7 @@ u8 bootmii_handler(u8 opt) {
 				if (answer) {
 					subscreen(2);
 					printf("Installing BootMii as boot2...");
-					if (console_type == CONSOLE_DEVEL) {
-						result = install_bootmii_boot2_d();
-					} else {
-						result = install_bootmii_boot2_r();
-					}
+					result = install_bootmii_boot2();
 					text_newline();
 					text_newline();
 					if (result == 0) {
